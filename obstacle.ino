@@ -1,3 +1,5 @@
+//Code for obsacle avoider-OK TESTED
+
 // --- Motor Control Pins for AlphaBot2-Ar ---
 #define PWMA 6  // Left Motor Speed pin (ENA)
 #define AIN2 A0 // Left Motor Forward (IN2)
@@ -14,12 +16,12 @@
 // --- Configuration ---
 #define SAFE_DISTANCE 20  // Stop if obstacle is within 20 cm
 #define SPEED 130         // Motor cruising speed (0 to 255)
-#define TURN_SPEED 95     // LOWERED: Slow speed for smooth, low-inertia turns
-#define TURN_90_DELAY 850 // INCREASED: Since the bot turns slower, it needs more time to reach 90 degrees
+#define TURN_SPEED 115    // INCREASED: More torque to reliably overcome floor friction
+#define TURN_90_DELAY 700 // ADJUSTED: Time needed to hit 90 degrees at the new speed
 
 void setup() {
   Serial.begin(115200);
-  Serial.println("Starting Low-Inertia Smart Obstacle Avoider...");
+  Serial.println("Starting Adjusted Smart Obstacle Avoider...");
   
   pinMode(PWMA, OUTPUT);
   pinMode(AIN1, OUTPUT);
@@ -42,15 +44,15 @@ void loop() {
     stopMotors();
     delay(300); 
     
-    // 1. Look Right (90 degrees CW - Slow Turn)
+    // 1. Look Right (90 degrees CW)
     turnRight();
     delay(TURN_90_DELAY); 
     stopMotors();
-    delay(400); // Wait for chassis to completely settle before pinging
+    delay(400); // Wait for chassis to settle
     long distRight = getDistance();
     Serial.print("Right Distance: "); Serial.println(distRight);
 
-    // 2. Look Left (180 degrees ACW to face the other way - Slow Turn)
+    // 2. Look Left (180 degrees ACW to face the other way)
     turnLeft();
     delay(TURN_90_DELAY * 2); 
     stopMotors();
@@ -66,7 +68,7 @@ void loop() {
       delay(TURN_90_DELAY * 2);
     } else {
       Serial.println("Left is better. Proceeding...");
-      // We are already facing left, so we don't need to turn again!
+      // We are already facing left, so we don't need to turn again
     }
     
     // Final pause to kill turning inertia before driving straight
@@ -105,10 +107,8 @@ void moveForward() {
   analogWrite(PWMA, SPEED);
   analogWrite(PWMB, SPEED);
   
-  // Left Motor Forward
   digitalWrite(AIN2, HIGH);
   digitalWrite(AIN1, LOW);
-  // Right Motor Forward 
   digitalWrite(BIN1, LOW);
   digitalWrite(BIN2, HIGH);
 }
@@ -117,10 +117,8 @@ void turnRight() {
   analogWrite(PWMA, TURN_SPEED); 
   analogWrite(PWMB, TURN_SPEED);
   
-  // Left motor forward
   digitalWrite(AIN2, HIGH);
   digitalWrite(AIN1, LOW);
-  // Right motor backward
   digitalWrite(BIN1, HIGH);
   digitalWrite(BIN2, LOW);
 }
@@ -129,10 +127,8 @@ void turnLeft() {
   analogWrite(PWMA, TURN_SPEED); 
   analogWrite(PWMB, TURN_SPEED);
   
-  // Left motor backward
   digitalWrite(AIN2, LOW);
   digitalWrite(AIN1, HIGH);
-  // Right motor forward
   digitalWrite(BIN1, LOW);
   digitalWrite(BIN2, HIGH);
 }
